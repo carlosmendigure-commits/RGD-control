@@ -632,11 +632,11 @@ const texto=(r,k)=>r.ed?.[k]!=null?r.ed[k]:redacta(r)[k];
 /* ---------- Registro de un cambio ---------- */
 const clavePz=(t,eq,c)=>t+'|'+eq+'|'+c;
 const enReg=(t,eq,c)=>REG.some(r=>r.eq===eq&&r.pz.some(p=>p.t===t&&p.c===c&&p.fam!=='BARRA|11P'));
-function porDocumentar(){if(!D||sinMeta())return[];const G={};
+function porDocumentar(alto){if(!D||sinMeta())return[];const G={};
  for(const x of D.ret){if(esFuera(x.eq)||x.kc<D.kM-28)continue;(G[x.eq+'|'+x.br+'|'+x.kc]??=[]).push(x)}
- return Object.entries(G).map(([k,L])=>({k,L,m:Math.min(...L.map(x=>x.mp/(vu(x.t+'|'+x.eq.slice(0,2))||1e9)*100))})).filter(g=>g.m<60&&!desc.includes(g.k)&&!g.L.some(x=>enReg(x.t,x.eq,x.c))).sort((a,b)=>b.L[0].kc-a.L[0].kc)}
+ return Object.entries(G).map(([k,L])=>({k,L,m:Math.min(...L.map(x=>x.mp/(vu(x.t+'|'+x.eq.slice(0,2))||1e9)*100))})).filter(g=>(alto?g.m>=60:g.m<60)&&!desc.includes(g.k)&&!g.L.some(x=>enReg(x.t,x.eq,x.c))).sort((a,b)=>b.L[0].kc-a.L[0].kc)}
 const nuevoR=o=>({id:uid(),eq:'',br:'BU',pz:[],fe:hoySer(),tu:(h=>h<7||h>=19?1:0)(new Date().getHours()),op:'',gu:'',la:'',ro:'',pa:{},co:'',fo:[],ed:{},es:'P',...o});
-const pzDe=x=>({t:x.t,fam:x.fam||x.t+'|'+x.eq.slice(0,2),c:x.c,mp:Math.round(x.mp),v:vu(x.fam||x.t+'|'+x.eq.slice(0,2)),k0:x.k0||0,k1:x.k,dn:[]});
+const pzDe=x=>({t:x.t,fam:x.fam||x.t+'|'+x.eq.slice(0,2),c:x.c,mp:Math.round(x.mp),v:vu(x.fam||x.t+'|'+x.eq.slice(0,2)),k0:x.k0||0,k1:x.k,dn:x.t==='BARRA'&&/^DOBLAD/.test(x.mo||'')?[3]:[]});
 function ponEq(q,br){const u=D.ult[q],P=vivas().filter(c=>c.eq===q),B=[...new Set(P.map(c=>c.br))].sort();F.eq=q;F.br=B.includes(br)?br:B[0]||'BU';F.pz=[];const c=P.find(c=>c.br===F.br)||{};F.op=u?.o.split(' / ').at(-1)||'';F.gu=u?.e.gu||'';F.la=u?.e.la.at(-1)||'';F.ro=c.ro||''}
 const abreF=o=>{F=nuevoR(o);if(D&&F.eq&&!o.pz)ponEq(F.eq,F.br);location.hash='registrar';if(location.hash==='#registrar')ir('registrar')};
 let tG;const borr=()=>{clearTimeout(tG);tG=setTimeout(borrYa,300)},borrYa=()=>{clearTimeout(tG);tG=0;if(F)db('cfg','readwrite',o=>o.put(F,'borrador')).catch(()=>{})};
@@ -676,6 +676,7 @@ function registros(){
  const H={eq:{},mo:{},op:{}};for(const r of REG)if(HF(r)){H.eq[r.eq]=(H.eq[r.eq]||0)+1;H.op[r.op]=(H.op[r.op]||0)+1;for(const p of r.pz)for(const i of p.dn){const k=cap(p.t)+': '+DN[p.t][i][0].toLowerCase();H.mo[k]=(H.mo[k]||0)+1}}
  $('rl').innerHTML=`<button class="pri" data-nuevo="1">Registrar cambio</button>
  ${G.length?`<h3 class="t">Por documentar (${G.length})</h3><p class="mut" style="margin-bottom:10px">Salieron antes del 60% en los últimos 14 días y no tienen registro.</p>${G.map(g=>{const x=g.L[0];return`<div class="pi" style="padding:12px 14px"><div class="row"><p class="g"><b style="font-size:19px">${esc(x.eq)}${x.br==='BU'?'':' '+x.br}</b><br><span class="mut">${dia(x.kc>>1)}, ${esc(x.op||'—')}</span></p><span class="tag ${g.m<50?'r':'a'}">${g.m<50?'Informe':'Evidencia'}</span></div><p style="margin:6px 0">${g.L.map(y=>`${cap(y.t)} ${esc(y.c)}: ${f0(y.mp)} m (${Math.round(y.mp/vu(y.t+'|'+y.eq.slice(0,2))*100)}%)`).join('<br>')}</p><div class="row"><button class="g" data-docu="${esc(g.k)}">Documentar</button><button class="g" data-desc="${esc(g.k)}">Error de registro</button></div></div>`}).join('')}`:''}
+ ${(O=>O.length?`<details data-d="otr"><summary>Otros cambios del Excel (${O.length})</summary><p class="mut" style="margin-bottom:10px">Llegaron a 60% o más. No es obligatorio, pero puedes documentarlos.</p>${O.map(g=>{const x=g.L[0];return`<div class="pi" style="padding:12px 14px"><b style="font-size:19px">${esc(x.eq)}${x.br==='BU'?'':' '+x.br}</b><br><span class="mut">${dia(x.kc>>1)}, ${NT(x.kc)}, ${esc(x.op||'—')}</span><p style="margin:6px 0">${g.L.map(y=>`${cap(y.t)} ${esc(y.c)}: ${f0(y.mp)} m (${Math.round(y.mp/vu(y.t+'|'+y.eq.slice(0,2))*100)}%)${y.mo?', '+esc(y.mo.toLowerCase().replace('cumplio vu','cumplió vida útil')):''}`).join('<br>')}</p><button data-docu="${esc(g.k)}" style="width:100%">Documentar</button></div>`}).join('')}</details>`:'')(porDocumentar(1))}
  ${desc.length?`<button data-desc="" style="margin-top:4px">Recuperar ${plural(desc.length,'descartado','descartados')}</button>`:''}
  <h3 class="t">Registros</h3><div class="seg c">${[['P',`Por enviar (${pe.length})`],['E','Enviados'],['T','Todos']].map(([k,t])=>`<button data-rfil="${k}" aria-pressed="${rfil===k}">${t}</button>`).join('')}</div>
  ${borradoR?'<div class="row card"><p class="g">Registro eliminado.</p><button data-undor="1">Deshacer</button></div>':''}
@@ -803,7 +804,7 @@ async function clicNuevo(b,d){
  if(d.qf){F.fo.splice(+d.qf,1);registrar();scrollTo(0,y);borr();return 1}
  if(b.id==='rgua'){b.disabled=true;await guardaReg();b.disabled=false;return 1}
  // informes
- if(d.docu){const g=porDocumentar().find(g=>g.k===d.docu);if(!g)return 1;const x=g.L[0],P=g.L.map(pzDe);abreF({eq:x.eq,br:x.br,pzx:P.map(p=>({...p})),pz:P.filter(p=>(pctP(p)??0)<100),fe:x.kc>>1,tu:x.kc%2,op:x.op||'',gu:x.gu||'',la:x.la||'',ro:x.ro||''});return 1}
+ if(d.docu){const g=[...porDocumentar(),...porDocumentar(1)].find(g=>g.k===d.docu);if(!g)return 1;const x=g.L[0],P=g.L.map(pzDe);abreF({eq:x.eq,br:x.br,pzx:P.map(p=>({...p})),pz:g.m>=60?P:P.filter(p=>(pctP(p)??0)<100),fe:x.kc>>1,tu:x.kc%2,op:x.op||'',gu:x.gu||'',la:x.la||'',ro:x.ro||''});return 1}
  if('desc'in d){desc=d.desc?[...desc,d.desc]:[];guarda('desc',desc);libreta();operadores();menu();scrollTo(0,y);return 1}
  if(d.rfil){rfil=d.rfil;borradoR=null;libreta();return 1}
  if(d.reqf){req=req===d.reqf?'':d.reqf;rfil='T';libreta();return 1}

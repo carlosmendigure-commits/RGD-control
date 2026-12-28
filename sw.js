@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para usarla sin señal
-const CACHE='aceros-5';
+const CACHE='aceros-7';
 const BASE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 const EXTRA=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
